@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0F1722;--ink:#E6ECF3;--soft:#9AA7B5;--lt:#5B6D86;--dk:#2F3D54;--rule:#26344A;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
-main{max-width:34rem;margin:0 auto;padding:2rem 1rem 3rem}
+main{max-width:min(94vw,40rem);margin:0 auto;padding:2rem 1rem 3rem}
 h1,button{font-family:"Helvetica Neue",Arial,sans-serif}
 h1{font-size:1.8rem;margin:0 0 .3rem}
 p{margin:.3rem 0;color:var(--soft)}
@@ -27,10 +27,10 @@ p{margin:.3rem 0;color:var(--soft)}
 .ranks{display:flex;flex-direction:column}
 .ranks div,.files div{flex:1;display:flex;align-items:center;justify-content:center;font:13px "Helvetica Neue",Arial,sans-serif;color:var(--soft)}
 .files{grid-column:2;display:flex;height:1.2rem}
-#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));container-type:inline-size;width:100%;aspect-ratio:1;border:1.5px solid var(--ink);user-select:none;touch-action:manipulation}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:1.5px solid var(--ink);user-select:none;touch-action:manipulation}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;overflow:hidden;
   font:clamp(22px,9vw,48px)/1 "Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
-.sq{font-size:calc(100cqw / 8 * .78)}
+.sq{font-size:calc(var(--sqpx,64px) * .78)}
 .sq.l{background:var(--lt)} .sq.d{background:var(--dk)}
 .sq.last::before{content:"";position:absolute;inset:0;background:rgba(255,210,0,.35)}
 .sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,210,0,.6)}
@@ -1904,6 +1904,20 @@ function reach(i){
 const boardEl=$("board"),cells=Array(64),svg=$("arrows");
 const dispToIdx=(row,col)=>flipped?row*8+(7-col):(7-row)*8+col;
 for(let k=0;k<64;k++){const b=document.createElement("button");b.type="button";b.className="sq";cells[k]=b;boardEl.insertBefore(b,svg);}
+
+// iPad fix: older Safari does not support aspect-ratio / cqw units, which left
+// the board wider than tall ("squashed"). Size the board explicitly in pixels
+// so it is always square, and drive the piece size from the same number.
+function sizeBoard(){
+  const w=boardEl.clientWidth;
+  if(!w)return;
+  if(Math.abs(boardEl.offsetHeight-w)>1)boardEl.style.height=w+"px";
+  boardEl.style.setProperty("--sqpx",(w/8)+"px");
+}
+window.addEventListener("resize",sizeBoard);
+window.addEventListener("orientationchange",()=>setTimeout(sizeBoard,120));
+if("ResizeObserver" in window)new ResizeObserver(sizeBoard).observe(boardEl);
+sizeBoard();
 
 function render(){
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
