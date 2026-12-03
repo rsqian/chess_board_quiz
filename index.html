@@ -2012,6 +2012,8 @@ boardEl.addEventListener("pointerup",e=>{
     else if(p&&p.c===board[sel].c)sel=i;
     else{
       const mc=board[sel].c;
+      const kerr=kingTouchError(sel,i);
+      if(kerr){say(kerr);render();return;}
       if(ready){
         const err=freeMoveError(sel,i);
         if(err){say(err);render();return;}
@@ -2031,6 +2033,8 @@ function moveFeedback(movedColor){
   let wk=0,bk=0;
   for(const p of board){if(p&&p.t==="K"){if(p.c==="w")wk++;else bk++;}}
   if(wk!==1||bk!==1)return; // still setting up: stay quiet
+  const err=legalError();
+  if(err){moveMsg=err;return;} // illegal position: say so, not Check/mate
   const opp=movedColor==="w"?"b":"w";
   const fen=freeFen().replace(/ ([wb]) /," "+opp+" ");
   let g=null;
@@ -2242,6 +2246,19 @@ function freeLegalTargets(i){
 }
 // Why a free-board move is not allowed once "Puzzle ready" is confirmed:
 // null when the move is legal (or while still setting up, when moves are free).
+// A king may never end its move next to the enemy king: the two kings must
+// have at least one square between them. Checked on every Move-tool move,
+// ready or not — the move is refused, not made and then flagged.
+function kingTouchError(from,to){
+  const pc=board[from];
+  if(!pc||pc.t!=="K")return null;
+  let ek=-1;
+  for(let i=0;i<64;i++){const p=board[i];if(p&&p.t==="K"&&p.c!==pc.c){ek=i;break;}}
+  if(ek<0)return null; // no enemy king on the board: nothing to check
+  const dx=Math.abs(to%8-ek%8),dy=Math.abs(Math.floor(to/8)-Math.floor(ek/8));
+  if(dx<=1&&dy<=1)return "That move isn't legal — the kings would be next to each other.";
+  return null;
+}
 function freeMoveError(from,to){
   if(!ready)return null;
   if(board[from].c!==freeTurn)return "It's "+(freeTurn==="w"?"White":"Black")+" to move.";
@@ -2256,14 +2273,16 @@ function freeMoveError(from,to){
    when the position is legal: exactly one king each, no pawn on the first
    or last rank, and the side not to move must not already be in check. */
 function legalError(){
-  let wk=0,bk=0,badPawn=false;
+  let wk=0,bk=0,badPawn=false,wK=-1,bK=-1;
   for(let i=0;i<64;i++){
     const p=board[i];if(!p)continue;
-    if(p.t==="K"){if(p.c==="w")wk++;else bk++;}
+    if(p.t==="K"){if(p.c==="w"){wk++;wK=i;}else{bk++;bK=i;}}
     if(p.t==="P"&&(Math.floor(i/8)===0||Math.floor(i/8)===7))badPawn=true;
   }
   if(wk!==1||bk!==1)return "Not a legal position — put exactly one white king and one black king on the board.";
   if(badPawn)return "Not a legal position — a pawn cannot sit on the first or last rank.";
+  const dx=Math.abs(wK%8-bK%8),dy=Math.abs(Math.floor(wK/8)-Math.floor(bK/8));
+  if(dx<=1&&dy<=1)return "Not a legal position — the two kings are next to each other. Kings must have at least one square between them.";
   const fen=freeFen();
   let g=null;
   try{g=new Chess(fen);}catch(e){g=null;}
@@ -2316,13 +2335,19 @@ $("fSol").onclick=()=>{
   else say(pre+"Mate in 2: "+m.san+", then mate on the next move."+freeExtra(r));
 };
 /* Check: show the position back as text, so a set-up board can be confirmed.
-   Just the pieces and whose turn it is — no verdict, no answer, no FEN. */
+   Just the pieces and whose turn it is — no verdict, no answer, no FEN.
+   The one exception: if the side to move has no legal moves the game is
+   over, so say Checkmate! or Stalemate. instead of "to move". */
 $("fCheck").onclick=()=>{
   disarmSol();
   $("info").classList.remove("hot");
   const list=c=>{const out=[];for(let i=0;i<64;i++){const p=board[i];if(p&&p.c===c)out.push(p.t+sqName(i));}return out.join(" ")||"(none)";};
   const err=legalError();
   if(err){$("info").innerHTML=err+"<br>White: "+list("w")+"<br>Black: "+list("b");return;}
+  let g=null;
+  try{g=new Chess(freeFen());}catch(e){g=null;}
+  if(g&&g.in_checkmate()){$("info").innerHTML="Checkmate!<br>White: "+list("w")+"<br>Black: "+list("b");$("info").classList.add("hot");return;}
+  if(g&&g.in_stalemate()){$("info").innerHTML="Stalemate.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
   $("info").innerHTML=(freeTurn==="w"?"White":"Black")+" to move.<br>White: "+list("w")+"<br>Black: "+list("b");
 };
 const FREE_UI=["pal","turnRow","readyRow","gEdit","gSolve","share","aSave","aName","reachLabel"],PUZ_UI=["types","banner","gPuz"];
