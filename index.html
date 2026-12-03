@@ -1908,10 +1908,12 @@ function fromHash(){
   for(const [,c,t,f,r] of m[1].matchAll(/([wb])([KQRBNP])([a-h])([1-8])/g)){b["abcdefgh".indexOf(f)+(r-1)*8]={c,t};any=true;}
   return any?b:null;
 }
-let board=fromHash()||Array(64).fill(null),hist=[clone(board)],hi=0,tool="piece",pick={c:"w",t:"N"};
+let freeTurn=(location.hash.match(/t=([wb])/)||[])[1]||"w";
+let board=fromHash()||Array(64).fill(null),hist=[{b:clone(board),t:freeTurn,h:0}],hi=0,tool="piece",pick={c:"w",t:"N"};
+let halfMoves=0; // halfmoves since the last pawn move or capture (fifty-move rule)
 let flipped=false,sel=null,last=null,hls=new Set(),arrows=new Set(),dragFrom=null;
-function commit(){hist=hist.slice(0,hi+1);hist.push(clone(board));hi=hist.length-1;}
-function restore(k){hi=k;board=clone(hist[k]);sel=null;last=null;render();}
+function commit(){hist=hist.slice(0,hi+1);hist.push({b:clone(board),t:freeTurn,h:halfMoves});hi=hist.length-1;}
+function restore(k){hi=k;board=clone(hist[k].b);freeTurn=hist[k].t;halfMoves=hist[k].h;setFreeSide(freeTurn);sel=null;last=null;render();}
 
 // squares a piece reaches (shown as a guide only). Once "Puzzle ready" is
 // confirmed, moves must be legal chess moves — see freeMoveError.
@@ -2002,16 +2004,17 @@ boardEl.addEventListener("pointerup",e=>{
   if(i===null||e.button!==0)return;
   if(puz.on){puzClick(i);return;}
   const p=board[i];
-  if(tool==="erase"){if(p){board[i]=null;commit();moveMsg="";}}
+  if(tool==="erase"){if(p){board[i]=null;halfMoves=0;commit();moveMsg="";}}
   else if(tool==="piece"){
     board[i]={...pick};
-    commit();moveMsg="";
+    halfMoves=0;commit();moveMsg="";
   }else if(tool==="move"){
     if(sel===null){if(p)sel=i;}
     else if(i===sel)sel=null;
     else if(p&&p.c===board[sel].c)sel=i;
     else{
       const mc=board[sel].c;
+      const isPawn=board[sel].t==="P", isCap=!!board[i];
       const kerr=kingTouchError(sel,i);
       if(kerr){say(kerr);render();return;}
       if(ready){
@@ -2020,11 +2023,25 @@ boardEl.addEventListener("pointerup",e=>{
         const pc=board[sel];
         if(pc.t==="P"&&Math.floor(i/8)===(pc.c==="w"?7:0))pc.t="Q"; // promotion: queen
       }
-      board[i]=board[sel];board[sel]=null;last=[sel,i];sel=null;commit();setFreeSide(mc==="w"?"b":"w");moveFeedback(mc);
+      // fifty-move clock: a pawn move or a capture resets it, any other move adds one
+      halfMoves=(isPawn||isCap)?0:halfMoves+1;
+      board[i]=board[sel];board[sel]=null;last=[sel,i];sel=null;setFreeSide(mc==="w"?"b":"w");commit();moveFeedback(mc);
     }
   }
   render();info();
 });
+/* How many times the current position (pieces + side to move) has occurred
+   in the history, for the threefold-repetition draw. Castling and en passant
+   default to none on this board, so pieces + turn fully describe a position. */
+function positionCount(){
+  const key=board.map(p=>p?p.c+p.t:"").join(",")+":"+freeTurn;
+  let n=0;
+  for(let k=0;k<=hi;k++){
+    const e=hist[k], ek=e.b.map(p=>p?p.c+p.t:"").join(",")+":"+e.t;
+    if(ek===key)n++;
+  }
+  return n;
+}
 /* After a free-board move, say whether the opponent is in check and mark
    any mate in 1 the opponent now has (the possible solutions from here). */
 let moveMsg=""; // feedback from the last free-board move
@@ -2044,6 +2061,9 @@ function moveFeedback(movedColor){
   hls.clear();
   if(g.in_checkmate()){moveMsg="Checkmate!";return;}
   if(g.in_stalemate()){moveMsg="Stalemate.";return;}
+  if(g.insufficient_material()){moveMsg="Draw — not enough material to checkmate.";return;}
+  if(positionCount()>=3){moveMsg="Draw — same position three times.";return;}
+  if(halfMoves>=100){moveMsg="Draw — fifty moves with no pawn move or capture.";return;}
   moveMsg=(g.in_check()?"Check! ":"")+oppName+" to move.";
   const mates=mateMoves(g);
   if(mates.length){
@@ -2079,8 +2099,8 @@ const press=b=>{[...pal.children].forEach(x=>x.setAttribute("aria-pressed","fals
 $("undo").onclick=()=>{moveMsg="";if(hi>(ready?readyHi:0))restore(hi-1);};
 $("redo").onclick=()=>{moveMsg="";if(hi<hist.length-1)restore(hi+1);};
 $("flip").onclick=()=>{flipped=!flipped;render();};
-$("start").onclick=()=>{moveMsg="";board=startBoard();sel=null;last=null;commit();render();};
-$("clear").onclick=()=>{moveMsg="";board=Array(64).fill(null);sel=null;last=null;commit();render();};
+$("start").onclick=()=>{moveMsg="";board=startBoard();freeTurn="w";setFreeSide("w");halfMoves=0;sel=null;last=null;commit();render();};
+$("clear").onclick=()=>{moveMsg="";board=Array(64).fill(null);freeTurn="w";setFreeSide("w");halfMoves=0;sel=null;last=null;commit();render();};
 $("marks").onclick=()=>{hls.clear();arrows.clear();render();};
 $("reach").onchange=render;
 // Briefly show a result on the button itself: on phones the info line above
@@ -2184,11 +2204,10 @@ $("pSol").onclick=()=>{if(puz.done||puz.busy)return;logPuz("revealed");const m=b
 /* ---------- free board: Hint and Solve (same solver as the puzzles) ---------- */
 // Mating side for the free-board solver: two buttons, neither changes its label.
 // Kept in the shared link as &t=w/b.
-let freeTurn=(location.hash.match(/t=([wb])/)||[])[1]||"w";
 /* "Puzzle ready": confirms the set-up puzzle. While confirmed, placing,
    erasing, Start and Clear are off; moving pieces to solve stays on.
    Edit board restores the confirmed position. */
-let ready=false,readyBoard=null,readyTurn="w",readyHi=0;
+let ready=false,readyBoard=null,readyTurn="w",readyHi=0,readyHalfmoves=0;
 function syncReady(){
   $("fReady").textContent=ready?"Edit board":"Puzzle ready";
   [...pal.querySelectorAll("button")].forEach(b=>{b.disabled=ready&&b.textContent!=="Move";});
@@ -2200,13 +2219,13 @@ function setFreeSide(s){
   $("fWhite").setAttribute("aria-pressed",s==="w"?"true":"false");
   $("fBlack").setAttribute("aria-pressed",s==="b"?"true":"false");
 }
-$("fWhite").onclick=()=>{setFreeSide("w");hls.clear();arrows.clear();render();};
-$("fBlack").onclick=()=>{setFreeSide("b");hls.clear();arrows.clear();render();};
+$("fWhite").onclick=()=>{setFreeSide("w");hist[hi].t="w";hls.clear();arrows.clear();render();};
+$("fBlack").onclick=()=>{setFreeSide("b");hist[hi].t="b";hls.clear();arrows.clear();render();};
 $("fReady").onclick=()=>{
   if(!ready){
     const err=legalError();
     if(err){say(err);return;}
-    ready=true;readyBoard=clone(board);readyTurn=freeTurn;readyHi=hi;
+    ready=true;readyBoard=clone(board);readyTurn=freeTurn;readyHi=hi;readyHalfmoves=halfMoves;
     sel=null;tool="move";hls.clear();arrows.clear();
     const mv=[...pal.querySelectorAll(".tool")].find(b=>b.textContent==="Move");
     if(mv)press(mv);
@@ -2214,7 +2233,7 @@ $("fReady").onclick=()=>{
     say("Puzzle ready. Move pieces to solve it; tap Edit board to change the position.");
   }else{
     ready=false;
-    board=clone(readyBoard);freeTurn=readyTurn;setFreeSide(readyTurn);
+    board=clone(readyBoard);freeTurn=readyTurn;halfMoves=readyHalfmoves;setFreeSide(readyTurn);
     sel=null;last=null;commit();syncReady();render();info();
   }
 };
@@ -2336,8 +2355,9 @@ $("fSol").onclick=()=>{
 };
 /* Check: show the position back as text, so a set-up board can be confirmed.
    Just the pieces and whose turn it is — no verdict, no answer, no FEN.
-   The one exception: if the side to move has no legal moves the game is
-   over, so say Checkmate! or Stalemate. instead of "to move". */
+   The exceptions: if the game is already over, say so instead of "to move" —
+   Checkmate!, Stalemate., or a draw (not enough material, same position three
+   times, fifty moves with no pawn move or capture). */
 $("fCheck").onclick=()=>{
   disarmSol();
   $("info").classList.remove("hot");
@@ -2348,19 +2368,22 @@ $("fCheck").onclick=()=>{
   try{g=new Chess(freeFen());}catch(e){g=null;}
   if(g&&g.in_checkmate()){$("info").innerHTML="Checkmate!<br>White: "+list("w")+"<br>Black: "+list("b");$("info").classList.add("hot");return;}
   if(g&&g.in_stalemate()){$("info").innerHTML="Stalemate.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
+  if(g&&g.insufficient_material()){$("info").innerHTML="Draw — not enough material to checkmate.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
+  if(positionCount()>=3){$("info").innerHTML="Draw — same position three times.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
+  if(halfMoves>=100){$("info").innerHTML="Draw — fifty moves with no pawn move or capture.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
   $("info").innerHTML=(freeTurn==="w"?"White":"Black")+" to move.<br>White: "+list("w")+"<br>Black: "+list("b");
 };
 const FREE_UI=["pal","turnRow","readyRow","gEdit","gSolve","share","aSave","aName","reachLabel"],PUZ_UI=["types","banner","gPuz"];
 function setMode(on){
   if(on===puz.on)return;
   if(on){
-    freeSave={board:clone(board),hist,hi,flipped,turn:freeTurn};
+    freeSave={board:clone(board),hist,hi,flipped,turn:freeTurn,hm:halfMoves};
     puz.on=true;puz.n=1;puz.list=PUZZLES.filter(q=>q.n===1);seg($("types"),$("types").children[0]);
     moveMsg="";FREE_UI.forEach(id=>$(id).hidden=true);PUZ_UI.forEach(id=>$(id).hidden=false);
     loadPuzzle(Math.floor(Math.random()*puz.list.length));
   }else{
     puz.on=false;puz.g=null;puz.busy=false;
-    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;freeTurn=freeSave.turn||"w";setFreeSide(freeTurn);sel=null;last=null;hls.clear();arrows.clear();
+    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;freeTurn=freeSave.turn||"w";halfMoves=freeSave.hm||0;setFreeSide(freeTurn);sel=null;last=null;hls.clear();arrows.clear();
     FREE_UI.forEach(id=>$(id).hidden=false);PUZ_UI.forEach(id=>$(id).hidden=true);
     moveMsg="";render();info();
   }
