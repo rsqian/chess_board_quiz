@@ -2417,7 +2417,11 @@ function download(name,blob){
       const file=new File([blob],name,{type:blob.type});
       if(navigator.canShare&&navigator.canShare({files:[file]})){shared=true;navigator.share({files:[file]}).catch(()=>{});}
     }catch(e){}
-    if(!shared)window.open(u,"_blank");
+    if(!shared){
+      // No share sheet in this browser (in-app browsers): open the image
+      // itself, as the first version did — long-press it to save.
+      const a=document.createElement("a");a.href=u;document.body.appendChild(a);a.click();a.remove();
+    }
     setTimeout(()=>URL.revokeObjectURL(u),10000);
     return;
   }
