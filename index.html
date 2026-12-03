@@ -14,8 +14,11 @@ h1,button{font-family:"Helvetica Neue",Arial,sans-serif}
 h1{font-size:1.8rem;margin:0 0 .3rem}
 p{margin:.3rem 0;color:var(--soft)}
 .row{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0}
+.grp{border:1.5px solid var(--rule);border-radius:10px;padding:.5rem .6rem;align-items:center}
+.glabel{font:700 .72rem "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);align-self:center}
 .btn{font-weight:600;font-size:14px;padding:.4rem .75rem;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .btn:disabled{opacity:.4;cursor:default}
+#aName{flex:1 1 100%;font:inherit;padding:.4rem .6rem;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink)}
 .btn:focus-visible,.sq:focus-visible{outline:3px solid #ff3d71;outline-offset:2px}
 .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.8rem 0}
 .pal .btn{font-size:28px;line-height:1.1;padding:.15rem 0;background:var(--lt);font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
@@ -42,6 +45,8 @@ p{margin:.3rem 0;color:var(--soft)}
 .pc.b{color:#161616;text-shadow:0 0 1px rgba(255,255,255,.7)}
 #arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #info{min-height:2.6em;color:var(--ink)}
+#info.hot{color:#c83232;font-weight:700}
+#fReady{flex:1;font-size:1.05rem;font-weight:700;padding:.65rem 1rem;background:var(--ink);color:var(--bg)}
 label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex;gap:.4rem;align-items:center}
 [hidden]{display:none!important}
 .seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -73,6 +78,15 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
 
   <div class="pal" id="pal" role="group" aria-label="Tools"></div>
 
+  <div class="row" id="turnRow"><span class="glabel">Turn</span>
+    <span class="seg" id="fSide" style="display:flex;gap:.4rem">
+      <button class="btn" id="fWhite" type="button" aria-pressed="true">White to move</button>
+      <button class="btn" id="fBlack" type="button" aria-pressed="false">Black to move</button>
+    </span>
+  </div>
+
+  <div class="row" id="readyRow"><button class="btn" id="fReady" type="button">Puzzle ready</button></div>
+
   <div class="wrap">
     <div class="ranks" id="ranks"></div>
     <div id="board" role="group" aria-label="Chessboard"><svg id="arrows" viewBox="0 0 80 80" aria-hidden="true"></svg></div>
@@ -80,21 +94,37 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
   </div>
   <p id="info" aria-live="polite"></p>
 
-  <div class="row">
+  <div class="row grp" id="gEdit"><span class="glabel">Board</span>
     <button class="btn" id="undo" type="button">Undo</button>
     <button class="btn" id="redo" type="button">Redo</button>
-    <button class="btn" id="flip" type="button">Flip</button>
     <button class="btn" id="start" type="button">Start position</button>
     <button class="btn" id="clear" type="button">Clear board</button>
+  </div>
+  <div class="row grp" id="gView"><span class="glabel">View</span>
+    <button class="btn" id="flip" type="button">Flip</button>
     <button class="btn" id="marks" type="button">Clear marks</button>
+  </div>
+  <div class="row grp" id="gSolve"><span class="glabel">Solve</span>
+    <span class="seg" id="goal" style="display:flex;gap:.4rem">
+      <button class="btn" data-n="1" type="button" aria-pressed="false">Mate in 1</button>
+      <button class="btn" data-n="2" type="button" aria-pressed="true">Mate in 2</button>
+    </span>
+    <button class="btn" id="fHint" type="button">Hint</button>
+    <button class="btn" id="fSol" type="button">Solve</button>
+    <button class="btn" id="fCheck" type="button">Check</button>
+  </div>
+  <div class="row grp" id="gPuz" hidden><span class="glabel">Puzzle</span>
+    <button class="btn" id="pNext" type="button">Next puzzle</button>
+    <button class="btn" id="pHint" type="button">Hint</button>
+    <button class="btn" id="pSol" type="button">Show solution</button>
+    <button class="btn" id="pReset" type="button">Reset</button>
+  </div>
+  <div class="row grp" id="gShare"><span class="glabel">Share &amp; save</span>
     <button class="btn" id="share" type="button">Copy link</button>
-    <button class="btn" id="pNext" type="button" hidden>Next puzzle</button>
-    <button class="btn" id="pHint" type="button" hidden>Hint</button>
-    <button class="btn" id="pSol" type="button" hidden>Show solution</button>
-    <button class="btn" id="pReset" type="button" hidden>Reset</button>
     <button class="btn" id="aSave" type="button">Save position</button>
     <button class="btn" id="imgBtn" type="button">Save image</button>
     <button class="btn" id="aOpen" type="button" aria-pressed="false">Archive</button>
+    <input type="text" id="aName" placeholder="Name this position (optional)" aria-label="Position name">
   </div>
   <section class="arch" id="archive" hidden aria-label="Archive">
     <div class="row">
@@ -107,7 +137,7 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
     <div id="aList"></div>
   </section>
   <label id="reachLabel"><input type="checkbox" id="reach" checked> With the Move tool, show where the selected piece can reach</label>
-  <p>Right-click squares to highlight them, and right-drag to draw arrows. In Free board mode, use the Arrows tool on a touch screen, and Copy link to send your position to someone.</p>
+  <p>Right-click squares to highlight them. In Free board mode, use Copy link to send your position to someone.</p>
 </main>
 
 <script>
@@ -1883,7 +1913,8 @@ let flipped=false,sel=null,last=null,hls=new Set(),arrows=new Set(),dragFrom=nul
 function commit(){hist=hist.slice(0,hi+1);hist.push(clone(board));hi=hist.length-1;}
 function restore(k){hi=k;board=clone(hist[k]);sel=null;last=null;render();}
 
-// squares a piece reaches (shown as a guide only; moves are never restricted)
+// squares a piece reaches (shown as a guide only). Once "Puzzle ready" is
+// confirmed, moves must be legal chess moves — see freeMoveError.
 function reach(i){
   const p=board[i],f=i%8,r=Math.floor(i/8),out=[];
   const at=(x,y)=>x>=0&&x<8&&y>=0&&y<8?y*8+x:-1;
@@ -1929,7 +1960,7 @@ function render(){
     if(i===sel)c.classList.add("sel");
     if(hls.has(i))c.classList.add("hl");
   }
-  const dots=puz.on?(sel!==null?legalTargets(sel):[]):(tool==="move"&&sel!==null&&$("reach").checked?reach(sel):[]);
+  const dots=puz.on?(sel!==null?legalTargets(sel):[]):(tool==="move"&&sel!==null&&$("reach").checked?(ready?freeLegalTargets(sel):reach(sel)):[]);
   dots.forEach(j=>{
     const c=cells.find(x=>+x.dataset.i===j);if(board[j])c.classList.add("cap");c.insertAdjacentHTML("beforeend",'<span class="dot"></span>');
   });
@@ -1956,14 +1987,14 @@ function drawArrows(){
   svg.innerHTML=h;
 }
 const toggle=(s,v)=>{s.has(v)?s.delete(v):s.add(v);};
-function mark(a,b){if(a===b)toggle(hls,a);else toggle(arrows,a+"-"+b);render();}
+function mark(a,b){if(a===b){toggle(hls,a);render();}}
 
 // clicks
 const idxAt=(x,y)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest&&el.closest(".sq");return c?+c.dataset.i:null;};
 boardEl.addEventListener("contextmenu",e=>e.preventDefault());
 boardEl.addEventListener("pointerdown",e=>{
   const i=idxAt(e.clientX,e.clientY);if(i===null)return;
-  if(e.button===2||tool==="draw")dragFrom=i;
+  if(e.button===2)dragFrom=i;
 });
 boardEl.addEventListener("pointerup",e=>{
   const i=idxAt(e.clientX,e.clientY);
@@ -1971,23 +2002,59 @@ boardEl.addEventListener("pointerup",e=>{
   if(i===null||e.button!==0)return;
   if(puz.on){puzClick(i);return;}
   const p=board[i];
-  if(tool==="erase"){if(p){board[i]=null;commit();}}
+  if(tool==="erase"){if(p){board[i]=null;commit();moveMsg="";}}
   else if(tool==="piece"){
-    if(p&&p.c===pick.c&&p.t===pick.t)board[i]=null;else board[i]={...pick};   // tapping the same piece again removes it
-    commit();
+    board[i]={...pick};
+    commit();moveMsg="";
   }else if(tool==="move"){
     if(sel===null){if(p)sel=i;}
     else if(i===sel)sel=null;
     else if(p&&p.c===board[sel].c)sel=i;
-    else{board[i]=board[sel];board[sel]=null;last=[sel,i];sel=null;commit();}
+    else{
+      const mc=board[sel].c;
+      if(ready){
+        const err=freeMoveError(sel,i);
+        if(err){say(err);render();return;}
+        const pc=board[sel];
+        if(pc.t==="P"&&Math.floor(i/8)===(pc.c==="w"?7:0))pc.t="Q"; // promotion: queen
+      }
+      board[i]=board[sel];board[sel]=null;last=[sel,i];sel=null;commit();setFreeSide(mc==="w"?"b":"w");moveFeedback(mc);
+    }
   }
   render();info();
 });
+/* After a free-board move, say whether the opponent is in check and mark
+   any mate in 1 the opponent now has (the possible solutions from here). */
+let moveMsg=""; // feedback from the last free-board move
+function moveFeedback(movedColor){
+  moveMsg="";
+  let wk=0,bk=0;
+  for(const p of board){if(p&&p.t==="K"){if(p.c==="w")wk++;else bk++;}}
+  if(wk!==1||bk!==1)return; // still setting up: stay quiet
+  const opp=movedColor==="w"?"b":"w";
+  const fen=freeFen().replace(/ ([wb]) /," "+opp+" ");
+  let g=null;
+  try{g=new Chess(fen);}catch(e){g=null;}
+  if(!g)return;
+  const oppName=opp==="w"?"White":"Black";
+  hls.clear();
+  if(g.in_checkmate()){moveMsg="Checkmate!";return;}
+  if(g.in_stalemate()){moveMsg="Stalemate.";return;}
+  moveMsg=(g.in_check()?"Check! ":"")+oppName+" to move.";
+  const mates=mateMoves(g);
+  if(mates.length){
+    mates.forEach(m=>hls.add(sqIdx(m.from)));
+    moveMsg+=" "+oppName+" can mate in 1: "+mates.map(m=>m.san).join(", ")+".";
+  }
+}
+/* The info line: a checkmate message stands out in bold red. */
+const setInfo=t=>{$("info").textContent=t;$("info").classList.toggle("hot",t.indexOf("Checkmate")===0);};
 function info(){
-  $("info").textContent=tool==="piece"?"Tap squares to place "+(pick.c==="w"?"white ":"black ")+({K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"})[pick.t]+"s. Tap a placed piece again to remove it."
+  if(moveMsg){setInfo(moveMsg);return;}
+  setInfo(tool==="piece"?"Tap squares to place "+(pick.c==="w"?"white ":"black ")+({K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"})[pick.t]+"s. Use Erase to take a piece off."
     :tool==="move"?(sel!==null?"Tap any square to move the piece there.":"Tap a piece to pick it up.")
     :tool==="erase"?"Tap a piece to remove it."
-    :"Drag from one square to another to draw an arrow. Tap a square to highlight it.";
+    :"Tap a square to highlight it.");
 }
 
 // tool palette
@@ -1997,28 +2064,41 @@ const press=b=>{[...pal.children].forEach(x=>x.setAttribute("aria-pressed","fals
   const b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=GL[t]+"\uFE0E";
   b.setAttribute("aria-label",(c==="w"?"Place white ":"Place black ")+t);
   b.setAttribute("aria-pressed",c==="w"&&t==="N");
-  b.onclick=()=>{press(b);tool="piece";pick={c,t};sel=null;render();info();};
+  b.onclick=()=>{moveMsg="";press(b);tool="piece";pick={c,t};sel=null;render();info();};
   pal.appendChild(b);
 }));
-[["move","Move"],["erase","Erase"],["draw","Arrows"]].forEach(([k,label])=>{
+[["move","Move"],["erase","Erase"]].forEach(([k,label])=>{
   const b=document.createElement("button");b.type="button";b.className="btn tool";b.textContent=label;b.setAttribute("aria-pressed","false");
-  b.onclick=()=>{press(b);tool=k;sel=null;render();info();};pal.appendChild(b);
+  b.onclick=()=>{moveMsg="";press(b);tool=k;sel=null;render();info();};pal.appendChild(b);
 });
 
-$("undo").onclick=()=>{if(hi>0)restore(hi-1);};
-$("redo").onclick=()=>{if(hi<hist.length-1)restore(hi+1);};
+$("undo").onclick=()=>{moveMsg="";if(hi>(ready?readyHi:0))restore(hi-1);};
+$("redo").onclick=()=>{moveMsg="";if(hi<hist.length-1)restore(hi+1);};
 $("flip").onclick=()=>{flipped=!flipped;render();};
-$("start").onclick=()=>{board=startBoard();sel=null;last=null;commit();render();};
-$("clear").onclick=()=>{board=Array(64).fill(null);sel=null;last=null;commit();render();};
+$("start").onclick=()=>{moveMsg="";board=startBoard();sel=null;last=null;commit();render();};
+$("clear").onclick=()=>{moveMsg="";board=Array(64).fill(null);sel=null;last=null;commit();render();};
 $("marks").onclick=()=>{hls.clear();arrows.clear();render();};
 $("reach").onchange=render;
+// Briefly show a result on the button itself: on phones the info line above
+// the board is out of view, so a tap needs feedback where it happened.
+function flashBtn(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>{b.textContent=o;},2000);}
+function copyText(t){
+  const viaExec=()=>new Promise((res,rej)=>{
+    const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    ta.remove();ok?res():rej();
+  });
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(viaExec);
+  return viaExec();
+}
 $("share").onclick=()=>{
   const code=board.map((p,i)=>p?p.c+p.t+sqName(i):"").filter(Boolean).join(",");
-  const url=location.href.split("#")[0]+"#p="+code;
-  history.replaceState(null,"",url);
-  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(
-    ()=>{$("info").textContent="Link copied. It opens with this position.";},
-    ()=>{$("info").textContent="Copy the address bar. It now holds this position.";});
+  const url=location.href.split("#")[0]+"#p="+code+"&t="+freeTurn;
+  try{history.replaceState(null,"",url);}catch(e){}
+  copyText(url).then(
+    ()=>{flashBtn($("share"),"Copied!");setInfo("Link copied. It opens with this position.");},
+    ()=>{flashBtn($("share"),"Link ready");setInfo("Copy the address bar. It now holds this position.");});
 };
 
 /* ---------- mate puzzles (full chess rules from chess.js, inlined above) ---------- */
@@ -2026,7 +2106,7 @@ const PUZZLES=[{"n":1,"fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"},{"n":1,"fen"
 const puz={on:false,n:1,list:[],k:0,g:null,stage:1,busy:false,done:false};
 let freeSave=null;
 const sqIdx=sq=>"abcdefgh".indexOf(sq[0])+(sq[1]-1)*8;
-const say=m=>{$("info").textContent=m;};
+const say=m=>{moveMsg="";setInfo(m);};
 const seg=(el,btn)=>[...el.children].forEach(x=>x.setAttribute("aria-pressed",x===btn));
 function syncFromGame(){
   const b=puz.g.board();board=Array(64).fill(null);
@@ -2088,24 +2168,176 @@ $("types").onclick=e=>{
   seg($("types"),b);puz.n=+b.dataset.n;puz.list=PUZZLES.filter(q=>q.n===puz.n);
   loadPuzzle(Math.floor(Math.random()*puz.list.length));
 };
+$("goal").onclick=e=>{
+  const b=e.target.closest("[data-n]");if(!b)return;
+  seg($("goal"),b);goal=+b.dataset.n;
+};
 $("pNext").onclick=()=>loadPuzzle(puz.k+1);
 $("pReset").onclick=()=>loadPuzzle(puz.k);
 $("pHint").onclick=()=>{if(puz.done||puz.busy)return;logPuz("tried");const m=best()[0];hls.clear();hls.add(sqIdx(m.from));render();say("Look at the piece on "+m.from+".");};
 $("pSol").onclick=()=>{if(puz.done||puz.busy)return;logPuz("revealed");const m=best()[0];arrows.clear();arrows.add(sqIdx(m.from)+"-"+sqIdx(m.to));render();say("Solution: "+m.san+(puz.stage===2?", then mate on the next move.":"."));};
 
-const FREE_UI=["pal","undo","redo","start","clear","share","reachLabel","aSave"],PUZ_UI=["types","banner","pNext","pHint","pSol","pReset"];
+/* ---------- free board: Hint and Solve (same solver as the puzzles) ---------- */
+// Mating side for the free-board solver: two buttons, neither changes its label.
+// Kept in the shared link as &t=w/b.
+let freeTurn=(location.hash.match(/t=([wb])/)||[])[1]||"w";
+/* "Puzzle ready": confirms the set-up puzzle. While confirmed, placing,
+   erasing, Start and Clear are off; moving pieces to solve stays on.
+   Edit board restores the confirmed position. */
+let ready=false,readyBoard=null,readyTurn="w",readyHi=0;
+function syncReady(){
+  $("fReady").textContent=ready?"Edit board":"Puzzle ready";
+  [...pal.querySelectorAll("button")].forEach(b=>{b.disabled=ready&&b.textContent!=="Move";});
+  $("start").disabled=ready;$("clear").disabled=ready;
+}
+let goal=2; // chosen goal for Hint/Solve: mate in 1 or 2
+function setFreeSide(s){
+  freeTurn=s;
+  $("fWhite").setAttribute("aria-pressed",s==="w"?"true":"false");
+  $("fBlack").setAttribute("aria-pressed",s==="b"?"true":"false");
+}
+$("fWhite").onclick=()=>{setFreeSide("w");hls.clear();arrows.clear();render();};
+$("fBlack").onclick=()=>{setFreeSide("b");hls.clear();arrows.clear();render();};
+$("fReady").onclick=()=>{
+  if(!ready){
+    const err=legalError();
+    if(err){say(err);return;}
+    ready=true;readyBoard=clone(board);readyTurn=freeTurn;readyHi=hi;
+    sel=null;tool="move";hls.clear();arrows.clear();
+    const mv=[...pal.querySelectorAll(".tool")].find(b=>b.textContent==="Move");
+    if(mv)press(mv);
+    syncReady();render();
+    say("Puzzle ready. Move pieces to solve it; tap Edit board to change the position.");
+  }else{
+    ready=false;
+    board=clone(readyBoard);freeTurn=readyTurn;setFreeSide(readyTurn);
+    sel=null;last=null;commit();syncReady();render();info();
+  }
+};
+setFreeSide(freeTurn);
+// FEN for the free board. Castling and en passant rights default to none:
+// a bare board cannot show them, and mate puzzles rarely need them.
+function freeFen(){
+  const rows=[];
+  for(let r=7;r>=0;r--){
+    let s="",empty=0;
+    for(let f=0;f<8;f++){
+      const p=board[r*8+f];
+      if(!p){empty++;continue;}
+      if(empty){s+=empty;empty=0;}
+      s+=p.c==="w"?p.t:p.t.toLowerCase();
+    }
+    if(empty)s+=empty;
+    rows.push(s);
+  }
+  return rows.join("/")+" "+freeTurn+" - - 0 1";
+}
+// Legal destinations for a piece on the free board (chess.js). Empty when the
+// position cannot load.
+function freeLegalTargets(i){
+  let g=null;
+  try{g=new Chess(freeFen());}catch(e){return [];}
+  if(!g)return [];
+  return g.moves({square:sqName(i),verbose:true}).map(m=>sqIdx(m.to));
+}
+// Why a free-board move is not allowed once "Puzzle ready" is confirmed:
+// null when the move is legal (or while still setting up, when moves are free).
+function freeMoveError(from,to){
+  if(!ready)return null;
+  if(board[from].c!==freeTurn)return "It's "+(freeTurn==="w"?"White":"Black")+" to move.";
+  if(!freeLegalTargets(from).includes(to))return "That move isn't legal.";
+  return null;
+}
+/* Hint/Solve for the free board: optional answers. They only run when tapped.
+   Once "Puzzle ready" is confirmed, the Move tool also only accepts legal
+   moves. The chosen goal (Mate in 1/2) says what to look for; if the position
+   mates in the other number, it says so. */
+/* Position legality for the free board. Returns an error message, or null
+   when the position is legal: exactly one king each, no pawn on the first
+   or last rank, and the side not to move must not already be in check. */
+function legalError(){
+  let wk=0,bk=0,badPawn=false;
+  for(let i=0;i<64;i++){
+    const p=board[i];if(!p)continue;
+    if(p.t==="K"){if(p.c==="w")wk++;else bk++;}
+    if(p.t==="P"&&(Math.floor(i/8)===0||Math.floor(i/8)===7))badPawn=true;
+  }
+  if(wk!==1||bk!==1)return "Not a legal position — put exactly one white king and one black king on the board.";
+  if(badPawn)return "Not a legal position — a pawn cannot sit on the first or last rank.";
+  const fen=freeFen();
+  let g=null;
+  try{g=new Chess(fen);}catch(e){g=null;}
+  if(!g||g.fen().split(" ").slice(0,2).join(" ")!==fen.split(" ").slice(0,2).join(" "))return "Not a legal position.";
+  const flipped=fen.replace(/ ([wb]) /," "+(freeTurn==="w"?"b":"w")+" ");
+  let g2=null;
+  try{g2=new Chess(flipped);}catch(e){g2=null;}
+  if(g2&&g2.in_check())return "Not a legal position — "+(freeTurn==="w"?"Black":"White")+" is already in check, but it is "+(freeTurn==="w"?"White":"Black")+" to move.";
+  return null;
+}
+function freeSolve(){
+  const err=legalError();if(err){say(err);return null;}
+  const g=new Chess(freeFen());
+  const mates=mateMoves(g),keys=mates.length?[]:keyMoves(g);
+  if(goal===1){
+    if(mates.length)return {kind:1,moves:mates};
+    if(keys.length)return {kind:2,moves:keys,note:"This mates in two, not one"};
+    return {kind:0,moves:[]};
+  }
+  if(mates.length)return {kind:1,moves:mates,note:"This mates in one, not two"};
+  if(keys.length)return {kind:2,moves:keys};
+  return {kind:0,moves:[]};
+}
+const freeExtra=r=>r.moves.length>1?" (also: "+r.moves.slice(1).map(x=>x.san).join(", ")+")":"";
+let solArmed=false,solTimer=null;
+function disarmSol(){solArmed=false;if(solTimer){clearTimeout(solTimer);solTimer=null;}$("fSol").textContent="Solve";}
+$("fHint").onclick=()=>{
+  disarmSol();
+  const r=freeSolve();if(!r)return;
+  hls.clear();arrows.clear();
+  if(r.kind===0){say("No forced mate in "+(goal===1?"one":"two")+" from this position.");render();return;}
+  const m=r.moves[0];
+  hls.add(sqIdx(m.from));render();
+  say("Look at the piece on "+m.from+"."+(r.note?" "+r.note+".":"")+(r.moves.length>1?" — there are "+r.moves.length+" moves that mate in "+r.kind+".":""));
+};
+$("fSol").onclick=()=>{
+  if(!solArmed){
+    solArmed=true;$("fSol").textContent="Tap again to reveal";
+    solTimer=setTimeout(disarmSol,6000);
+    return;
+  }
+  disarmSol();
+  const r=freeSolve();if(!r)return;
+  hls.clear();arrows.clear();
+  if(r.kind===0){say("No forced mate in "+(goal===1?"one":"two")+" from this position.");render();return;}
+  const m=r.moves[0];
+  hls.add(sqIdx(m.from));render();
+  const pre=r.note?r.note+". ":"";
+  if(r.kind===1)say(pre+"Mate in 1: "+m.san+freeExtra(r));
+  else say(pre+"Mate in 2: "+m.san+", then mate on the next move."+freeExtra(r));
+};
+/* Check: show the position back as text, so a set-up board can be confirmed.
+   Just the pieces and whose turn it is — no verdict, no answer, no FEN. */
+$("fCheck").onclick=()=>{
+  disarmSol();
+  $("info").classList.remove("hot");
+  const list=c=>{const out=[];for(let i=0;i<64;i++){const p=board[i];if(p&&p.c===c)out.push(p.t+sqName(i));}return out.join(" ")||"(none)";};
+  const err=legalError();
+  if(err){$("info").innerHTML=err+"<br>White: "+list("w")+"<br>Black: "+list("b");return;}
+  $("info").innerHTML=(freeTurn==="w"?"White":"Black")+" to move.<br>White: "+list("w")+"<br>Black: "+list("b");
+};
+const FREE_UI=["pal","turnRow","readyRow","gEdit","gSolve","share","aSave","aName","reachLabel"],PUZ_UI=["types","banner","gPuz"];
 function setMode(on){
   if(on===puz.on)return;
   if(on){
-    freeSave={board:clone(board),hist,hi,flipped};
+    freeSave={board:clone(board),hist,hi,flipped,turn:freeTurn};
     puz.on=true;puz.n=1;puz.list=PUZZLES.filter(q=>q.n===1);seg($("types"),$("types").children[0]);
-    FREE_UI.forEach(id=>$(id).hidden=true);PUZ_UI.forEach(id=>$(id).hidden=false);
+    moveMsg="";FREE_UI.forEach(id=>$(id).hidden=true);PUZ_UI.forEach(id=>$(id).hidden=false);
     loadPuzzle(Math.floor(Math.random()*puz.list.length));
   }else{
     puz.on=false;puz.g=null;puz.busy=false;
-    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;sel=null;last=null;hls.clear();arrows.clear();
+    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;freeTurn=freeSave.turn||"w";setFreeSide(freeTurn);sel=null;last=null;hls.clear();arrows.clear();
     FREE_UI.forEach(id=>$(id).hidden=false);PUZ_UI.forEach(id=>$(id).hidden=true);
-    render();info();
+    moveMsg="";render();info();
   }
 }
 $("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;seg($("modes"),b);setMode(b.dataset.m==="puzzle");};
@@ -2156,8 +2388,9 @@ function openEntry(id){
     if(!puz.on){seg($("modes"),$("modes").children[1]);setMode(true);}
     puz.n=e.n;puz.list=[{n:e.n,fen:e.fen}];seg($("types"),$("types").children[e.n-1]);loadPuzzle(0);
   }else{
+    if(ready){say("Tap Edit board to change the position.");return;}
     if(puz.on){seg($("modes"),$("modes").children[0]);setMode(false);}
-    board=boardOf(e.pos);flipped=!!e.flipped;hls.clear();arrows.clear();sel=null;last=null;commit();render();info();
+    moveMsg="";board=boardOf(e.pos);flipped=!!e.flipped;hls.clear();arrows.clear();sel=null;last=null;commit();render();info();
   }
 }
 $("aList").onclick=ev=>{
@@ -2165,14 +2398,30 @@ $("aList").onclick=ev=>{
   if(b.dataset.act==="open")openEntry(b.dataset.id);
   else{saveArch(loadArch().filter(x=>x.id!==b.dataset.id));renderArchive();}
 };
-$("aOpen").onclick=()=>{const p=$("archive");p.hidden=!p.hidden;$("aOpen").setAttribute("aria-pressed",!p.hidden);if(!p.hidden)renderArchive();};
+$("aOpen").onclick=()=>{const p=$("archive");p.hidden=!p.hidden;$("aOpen").setAttribute("aria-pressed",!p.hidden);if(!p.hidden){renderArchive();p.scrollIntoView({block:"nearest"});}};
 $("aSave").onclick=()=>{
-  const name=prompt("Name this position (optional):","");if(name===null)return;
-  const a=loadArch();a.push({id:newId(),ts:Date.now(),date:today(),kind:"free",title:name.trim()||"Free position",pos:codeOf(),flipped});
-  if(saveArch(a)){say("Saved to the archive.");if(!$("archive").hidden)renderArchive();}
+  const name=$("aName").value.trim();
+  const a=loadArch();a.push({id:newId(),ts:Date.now(),date:today(),kind:"free",title:name||"Free position",pos:codeOf(),flipped});
+  if(saveArch(a)){flashBtn($("aSave"),"Saved!");say("Saved to the archive.");$("aName").value="";if(!$("archive").hidden)renderArchive();}
+  else{flashBtn($("aSave"),"Can't save");}
 };
+/* iOS ignores the download attribute, so a tap on Save image did nothing
+   there. On iOS, share the file (share sheet) or open it in a new tab so it
+   can be saved by hand; elsewhere keep the normal download. */
 function download(name,blob){
-  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  const u=URL.createObjectURL(blob);
+  const isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(isiOS){
+    let shared=false;
+    try{
+      const file=new File([blob],name,{type:blob.type});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){shared=true;navigator.share({files:[file]}).catch(()=>{});}
+    }catch(e){}
+    if(!shared)window.open(u,"_blank");
+    setTimeout(()=>URL.revokeObjectURL(u),10000);
+    return;
+  }
+  const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 $("aExport").onclick=()=>download("knight-board-archive.json",new Blob([JSON.stringify(loadArch(),null,1)],{type:"application/json"}));
@@ -2233,7 +2482,7 @@ function saveImage(){
   c.toBlob(b=>download("board-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+".png",b),"image/png");
   say("Image saved.");
 }
-$("imgBtn").onclick=saveImage;
+$("imgBtn").onclick=()=>{flashBtn($("imgBtn"),"Saving…");saveImage();};
 
 render();info();
 </script>
