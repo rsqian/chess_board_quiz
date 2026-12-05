@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piece board and mate puzzles</title>
 <style>
-:root{--bg:#EDF1F5;--ink:#14213D;--soft:#55606E;--lt:#EEF2F6;--dk:#8FA3B8;--rule:#C9D2DC;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0F1722;--ink:#E6ECF3;--soft:#9AA7B5;--lt:#5B6D86;--dk:#2F3D54;--rule:#26344A;color-scheme:dark}}
+:root{--bg:#EDF1F5;--ink:#14213D;--soft:#55606E;--lt:#EEF2F6;--dk:#8FA3B8;--sql:#DECFA9;--sqd:#8A6A48;--rule:#C9D2DC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1722;--ink:#E6ECF3;--soft:#9AA7B5;--lt:#5B6D86;--dk:#2F3D54;--sql:#C9B48A;--sqd:#6B4E33;--rule:#26344A;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:min(94vw,40rem);margin:0 auto;padding:2rem 1rem 3rem}
@@ -30,6 +30,7 @@ p{margin:.3rem 0;color:var(--soft)}
 .btn:focus-visible,.sq:focus-visible{outline:3px solid #ff3d71;outline-offset:2px}
 .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.8rem 0}
 .pal .btn{font-size:28px;line-height:1.1;padding:.15rem 0;background:var(--lt);font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
+.pal .btn.K{font-size:32px}
 .pal .btn.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
 .pal .btn.b{color:#161616}
 .pal .btn.tool{grid-column:span 2;font-size:14px;font-family:"Helvetica Neue",Arial,sans-serif;padding:.45rem 0;color:var(--ink);text-shadow:none}
@@ -38,11 +39,11 @@ p{margin:.3rem 0;color:var(--soft)}
 .ranks{display:flex;flex-direction:column}
 .ranks div,.files div{flex:1;display:flex;align-items:center;justify-content:center;font:13px "Helvetica Neue",Arial,sans-serif;color:var(--soft)}
 .files{grid-column:2;display:flex;height:1.2rem}
-#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:1.5px solid var(--ink);user-select:none;touch-action:manipulation}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:6px solid #5C4533;user-select:none;touch-action:manipulation}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;overflow:hidden;
   font:clamp(22px,9vw,48px)/1 "Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
 .sq{font-size:calc(var(--sqpx,64px) * .78)}
-.sq.l{background:var(--lt)} .sq.d{background:var(--dk)}
+.sq.l{background:var(--sql)} .sq.d{background:var(--sqd)}
 .sq.last::before{content:"";position:absolute;inset:0;background:rgba(255,210,0,.35)}
 .sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,210,0,.6)}
 .sq.hl::after{content:"";position:absolute;inset:0;background:rgba(220,50,50,.5)}
@@ -51,6 +52,7 @@ p{margin:.3rem 0;color:var(--soft)}
 .pc{position:relative;z-index:1;pointer-events:none}
 .pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000}
 .pc.b{color:#161616;text-shadow:0 0 1px rgba(255,255,255,.7)}
+.pc.K{font-size:1.15em}
 #arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #info{min-height:2.6em;color:var(--ink)}
 #info.hot{color:#c83232;font-weight:700}
@@ -1980,7 +1982,7 @@ function render(){
     const i=dispToIdx(row,col),c=cells[row*8+col],f=i%8,r=Math.floor(i/8),p=board[i];
     c.dataset.i=i;c.className="sq "+((f+r)%2===0?"d":"l");
     c.setAttribute("aria-label",sqName(i)+(p?", "+(p.c==="w"?"white ":"black ")+p.t:""));
-    c.innerHTML=p?'<span class="pc '+p.c+'">'+GL[p.t]+"\uFE0E</span>":"";
+    c.innerHTML=p?'<span class="pc '+p.c+' '+p.t+'">'+GL[p.t]+"\uFE0E</span>":"";
     if(last&&(i===last[0]||i===last[1]))c.classList.add("last");
     if(i===sel)c.classList.add("sel");
     if(hls.has(i))c.classList.add("hl");
@@ -2108,7 +2110,7 @@ function info(){
 const pal=$("pal");
 const press=b=>{[...pal.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");};
 ["w","b"].forEach(c=>["K","Q","R","B","N","P"].forEach(t=>{
-  const b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=GL[t]+"\uFE0E";
+  const b=document.createElement("button");b.type="button";b.className="btn "+c+" "+t;b.textContent=GL[t]+"\uFE0E";
   b.setAttribute("aria-label",(c==="w"?"Place white ":"Place black ")+t);
   b.setAttribute("aria-pressed",c==="w"&&t==="N");
   b.onclick=()=>{moveMsg="";press(b);tool="piece";pick={c,t};sel=null;render();info();};
@@ -2653,18 +2655,18 @@ function saveImage(){
   x.font="16px 'Helvetica Neue',Arial,sans-serif";x.fillStyle="#55606E";x.textAlign="right";x.fillText(today(),W-pad,42);
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
     const i=dispToIdx(row,col),f=i%8,r=Math.floor(i/8),px=pad+col*cell,py=top+row*cell;
-    x.fillStyle=(f+r)%2===0?"#8FA3B8":"#EEF2F6";x.fillRect(px,py,cell,cell);
+    x.fillStyle=(f+r)%2===0?"#8A6A48":"#DECFA9";x.fillRect(px,py,cell,cell);
     if(last&&(i===last[0]||i===last[1])){x.fillStyle="rgba(255,210,0,.35)";x.fillRect(px,py,cell,cell);}
     if(hls.has(i)){x.fillStyle="rgba(220,50,50,.5)";x.fillRect(px,py,cell,cell);}
     const p=board[i];
     if(p){
-      x.font=(cell*.78)+"px 'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";x.textAlign="center";x.textBaseline="middle";
+      x.font=(cell*(p.t==="K"?.9:.78))+"px 'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";x.textAlign="center";x.textBaseline="middle";
       const g=GL[p.t]+"\uFE0E",cx=px+cell/2,cy=py+cell/2+cell*.04;
       if(p.c==="w"){x.lineWidth=4;x.strokeStyle="#000";x.lineJoin="round";x.strokeText(g,cx,cy);x.fillStyle="#fff";}else x.fillStyle="#161616";
       x.fillText(g,cx,cy);
     }
   }
-  x.strokeStyle="#14213D";x.lineWidth=2;x.strokeRect(pad,top,bp,bp);
+  x.strokeStyle="#5C4533";x.lineWidth=6;x.strokeRect(pad,top,bp,bp);
   x.fillStyle="#55606E";x.font="15px 'Helvetica Neue',Arial,sans-serif";x.textBaseline="middle";
   for(let k=0;k<8;k++){
     x.textAlign="center";x.fillText("abcdefgh"[flipped?7-k:k],pad+k*cell+cell/2,top+bp+16);
