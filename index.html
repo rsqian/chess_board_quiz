@@ -60,6 +60,10 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
 .seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .banner{display:flex;align-items:center;gap:.6rem;margin:.8rem 0 .2rem;font:700 1.35rem "Helvetica Neue",Arial,sans-serif}
 .banner small{margin-left:auto;font:400 .9rem Georgia,serif;color:var(--soft)}
+/* Learning from past mistakes: section title and quote, shown only in
+   that mode. */
+#mistakesHead h2{font:700 1.35rem "Helvetica Neue",Arial,sans-serif;margin:.9rem 0 .2rem}
+#mistakesHead .quote{font-style:italic;margin:.2rem 0}
 .chip{width:1.1rem;height:1.1rem;border:2px solid var(--ink);border-radius:50%}
 .chip.w{background:#fff} .chip.b{background:#161616}
 .arch{border-top:1.5px solid var(--ink);margin-top:1rem;padding-top:.6rem}
@@ -83,6 +87,11 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
   <div class="row seg" id="modes">
     <button class="btn" data-m="free" type="button" aria-pressed="true">Free board</button>
     <button class="btn" data-m="puzzle" type="button" aria-pressed="false">Mate puzzles</button>
+    <button class="btn" data-m="mistakes" type="button" aria-pressed="false">Past mistakes</button>
+  </div>
+  <div id="mistakesHead" hidden>
+    <h2>Learning from past mistakes</h2>
+    <p class="quote">&ldquo;The only real mistake is the one from which we learn nothing.&rdquo; &mdash; John Powell</p>
   </div>
   <div class="row seg" id="types" hidden>
     <button class="btn" data-n="1" type="button" aria-pressed="true">Mate in 1</button>
@@ -2141,7 +2150,26 @@ $("share").onclick=()=>{
 
 /* ---------- mate puzzles (full chess rules from chess.js, inlined above) ---------- */
 const PUZZLES=[{"n":1,"fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"},{"n":1,"fen":"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"},{"n":1,"fen":"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2"},{"n":1,"fen":"r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1"},{"n":1,"fen":"6k1/8/8/8/6n1/8/6PP/6RK b - - 0 1"},{"n":2,"fen":"7k/8/8/8/8/8/R7/1R4K1 w - - 0 1"},{"n":2,"fen":"8/8/4Q3/8/K7/8/8/k7 w - - 0 1"},{"n":2,"fen":"1k6/3R4/8/8/K7/8/8/3R4 w - - 0 1"},{"n":2,"fen":"4k3/8/5K2/1R6/8/8/8/1N6 w - - 0 1"},{"n":2,"fen":"k1K5/8/4N3/8/8/8/1N1B4/8 w - - 0 1"},{"n":2,"fen":"1r4k1/r7/8/8/8/8/8/7K b - - 0 1"},{"n":2,"fen":"K7/8/8/k7/8/4q3/8/8 b - - 0 1"},{"n":2,"fen":"1n6/8/8/8/1r6/5k2/8/4K3 b - - 0 1"},{"n":1,"fen":"k7/5R2/6R1/8/5K2/8/8/8 w - - 0 1"},{"n":1,"fen":"7k/5K2/8/8/8/8/2R1R3/8 w - - 0 1"},{"n":1,"fen":"R4K1k/8/8/8/1R6/8/8/8 w - - 0 1"},{"n":1,"fen":"6R1/8/8/8/8/4K3/3R4/1k6 w - - 0 1"},{"n":1,"fen":"8/8/2Q5/8/8/3K4/8/3k4 w - - 0 1"},{"n":1,"fen":"5K1k/8/8/8/5b2/8/Q7/8 w - - 0 1"},{"n":1,"fen":"8/8/8/4R3/8/1R5n/3K4/k7 w - - 0 1"},{"n":1,"fen":"8/8/8/5R2/1N6/2K5/8/k7 w - - 0 1"},{"n":1,"fen":"8/8/8/4Q3/8/6K1/8/3b3k w - - 0 1"},{"n":1,"fen":"7k/2B2Q2/8/8/8/5K2/8/8 w - - 0 1"},{"n":1,"fen":"K7/5r2/6r1/8/5k2/8/8/8 b - - 0 1"},{"n":1,"fen":"7K/5k2/8/8/8/8/2r1r3/8 b - - 0 1"},{"n":2,"fen":"7k/8/2Q5/6B1/2K5/8/8/2n5 w - - 0 1"},{"n":2,"fen":"4R3/8/8/7k/2p5/8/2Q1K3/8 w - - 0 1"},{"n":2,"fen":"7K/8/7k/7n/3Q3B/8/8/8 w - - 0 1"},{"n":2,"fen":"8/n7/5R2/8/7k/1Q6/6K1/8 w - - 0 1"},{"n":2,"fen":"8/8/8/k7/p7/2K5/Q5R1/8 w - - 0 1"},{"n":2,"fen":"k7/1n6/8/8/8/4K3/5R2/2Q5 w - - 0 1"},{"n":2,"fen":"8/8/3n2K1/8/4R3/6Q1/8/k7 w - - 0 1"},{"n":2,"fen":"3KR3/8/3R4/8/8/8/8/2k5 w - - 0 1"},{"n":2,"fen":"5k2/8/Q7/6K1/8/8/2B5/8 w - - 0 1"},{"n":2,"fen":"8/3B4/7n/8/8/3Q4/3K4/7k w - - 0 1"}];
-const puz={on:false,n:1,list:[],k:0,g:null,stage:1,busy:false,done:false};
+/* Learning from past mistakes: positions from Duolingo Chess game reviews
+   where a mate was missed. Kept apart from PUZZLES so the two banks never
+   mix. "key" is the verified first move, used only to order the engine's
+   own answer when a position has more than one key; it is never shown on
+   the page by itself — Hint and Show solution still compute the line live. */
+const MISTAKES=[
+  {n:2,fen:"r1b1r1k1/ppp2ppp/3p2q1/8/8/N7/PPPP2BP/R1B3K1 b - - 0 1",key:"Re2"},
+  {n:2,fen:"8/4B2k/4KQ2/8/8/8/8/8 w - - 0 1",key:"Bf8"},
+  {n:2,fen:"2k1r3/1pp2p1p/p2b4/3N4/3K4/P5rP/1P6/R4R2 b - - 0 1",key:"c5+"},
+  {n:1,fen:"2k5/1p3p1N/p2b4/2p5/2K5/P2rr3/1P6/R4R2 b - - 0 1",key:"Rd4#"},
+  {n:3,fen:"7k/6p1/4n1r1/K1pn4/8/8/PPP4P/RN6 b - - 0 1",key:"Nd4"},
+  {n:1,fen:"8/8/3Kpk2/1P3p2/8/r3P3/8/2q5 b - - 0 1",key:"Rd3#"},
+  {n:3,fen:"r1b5/pppp3p/2k2pp1/3NB1N1/2PPP1B1/6P1/PP5P/R3K2R w - - 0 1",key:"Nf7"},
+  {n:3,fen:"8/7p/1R6/5Bp1/4p3/1Pk1K3/P7/4R3 w - - 0 1",key:"Re2"},
+  {n:3,fen:"8/5p2/1p5p/p1b5/P2p1kP1/4q3/8/3K4 b - - 0 1",key:"d3"},
+  {n:1,fen:"r2q2rk/ppp2pp1/2n1b2p/2n1p1N1/8/2P3P1/P1Q1PPBP/R1B2RK1 w - - 0 1",key:"Qh7#"},
+  {n:3,fen:"8/pp5b/2p2r2/7k/6n1/6PK/PPP5/R7 b - - 0 1",key:"Rf2"},
+  {n:2,fen:"5r1k/5ppp/3p4/1Nb5/4q3/8/r4PPP/5RK1 b - - 0 1",key:"Rxf2"}
+];
+const puz={on:false,bank:"puzzle",n:1,list:[],k:0,g:null,stage:1,busy:false,done:false};
 let freeSave=null;
 const sqIdx=sq=>"abcdefgh".indexOf(sq[0])+(sq[1]-1)*8;
 const say=m=>{moveMsg="";setInfo(m);};
@@ -2152,17 +2180,70 @@ function syncFromGame(){
 }
 const legalTargets=i=>puz.g.moves({square:sqName(i),verbose:true}).map(m=>sqIdx(m.to));
 const mateMoves=g=>g.moves({verbose:true}).filter(m=>{g.move(m);const r=g.in_checkmate();g.undo();return r;});
+// Existence checks that short-circuit: faster than collecting every mate
+// when only "is there one?" matters (keyMoves3 asks this per reply).
+const hasMateIn1=g=>g.moves({verbose:true}).some(m=>{g.move(m);const r=g.in_checkmate();g.undo();return r;});
+function hasMateIn2(g){   // some first move forces mate on the next move
+  const ms=g.moves({verbose:true});
+  // Checking moves first: in a forced mate the key is usually a check,
+  // so the first key is found without scanning every quiet move.
+  const ordered=[];
+  for(const m of ms){g.move(m);ordered.push([g.in_check()?0:1,m]);g.undo();}
+  ordered.sort((a,b)=>a[0]-b[0]);
+  for(const [,m] of ordered){
+    g.move(m);let ok=false;
+    if(g.in_checkmate())ok=true;
+    else{const rs=g.moves({verbose:true});if(rs.length)ok=rs.every(r=>{g.move(r);const h=hasMateIn1(g);g.undo();return h;});}
+    g.undo();if(ok)return true;
+  }
+  return false;
+}
 function keyMoves(g){   // first moves after which every reply allows mate in one
   const keys=[];
   for(const m of g.moves({verbose:true})){
     g.move(m);let ok=false;
     if(g.in_checkmate())ok=true;
-    else{const rs=g.moves({verbose:true});if(rs.length)ok=rs.every(r=>{g.move(r);const h=mateMoves(g).length>0;g.undo();return h;});}
+    else{const rs=g.moves({verbose:true});if(rs.length)ok=rs.every(r=>{g.move(r);const h=hasMateIn1(g);g.undo();return h;});}
     g.undo();if(ok)keys.push(m);
   }
   return keys;
 }
-const best=()=>puz.stage===2?keyMoves(puz.g):mateMoves(puz.g);
+function keyMoves3(g){   // first moves after which every reply allows mate in two
+  const keys=[];
+  for(const m of g.moves({verbose:true}))if(isKey3(g,m))keys.push(m);
+  return keys;
+}
+// Is this first move a mate-in-3 key? (Every reply must allow mate in two.)
+const isKey3=(g,m)=>{
+  g.move(m);let ok=false;
+  if(!g.in_checkmate()){
+    const rs=g.moves({verbose:true});
+    if(rs.length)ok=rs.every(r=>{g.move(r);const h=hasMateIn2(g);g.undo();return h;});
+  }
+  g.undo();return ok;
+};
+// Can the side to move force mate in n from this position? (n is 1, 2 or 3.)
+const canMateIn=(g,n)=>n===1?hasMateIn1(g):n===2?hasMateIn2(g):keyMoves3(g).length>0;
+const numWord=n=>["","one","two","three"][n]||n;
+// Best first move for the current puzzle stage. In the mistakes bank a
+// position can have more than one key; the verified one is shown first.
+// (The stored key only orders the engine's own computed list.)
+// For mate in 3 the stored key is verified directly first: a full
+// keyMoves3 scan takes seconds, while checking one move is instant.
+const best=()=>{
+  if(puz.stage===3){
+    const P=puz.list[puz.k];
+    if(P&&P.key){
+      const m=puz.g.moves({verbose:true}).find(x=>x.san===P.key);
+      if(m&&isKey3(puz.g,m))return [m];
+    }
+    return keyMoves3(puz.g);
+  }
+  const list=puz.stage===1?mateMoves(puz.g):keyMoves(puz.g);
+  const P=puz.list[puz.k];
+  if(P&&P.key){const i=list.findIndex(m=>m.san===P.key);if(i>0){const m=list.splice(i,1)[0];list.unshift(m);}}
+  return list;
+};
 
 function loadPuzzle(k){
   puz.k=(k+puz.list.length)%puz.list.length;
@@ -2189,16 +2270,16 @@ function puzClick(i){
     setTimeout(()=>{g.undo();syncFromGame();last=null;puz.busy=false;render();},800);return;
   }
   const replies=g.moves({verbose:true});
-  const forced=replies.length>0&&replies.every(r=>{g.move(r);const h=mateMoves(g).length>0;g.undo();return h;});
+  const forced=replies.length>0&&replies.every(r=>{g.move(r);const h=canMateIn(g,puz.stage-1);g.undo();return h;});
   if(!forced){
-    logPuz("miss");say("That doesn\u2019t force mate in two. Try again.");render();
+    logPuz("miss");say("That doesn\u2019t force mate in "+numWord(puz.stage)+". Try again.");render();
     setTimeout(()=>{g.undo();syncFromGame();last=null;puz.busy=false;render();},900);return;
   }
   say("Good move. Watch the reply.");render();
   setTimeout(()=>{
     const r=replies[Math.floor(Math.random()*replies.length)];
-    g.move(r);last=[sqIdx(r.from),sqIdx(r.to)];syncFromGame();puz.stage=1;puz.busy=false;
-    say((r.color==="w"?"White":"Black")+" replies "+r.san+". Now deliver mate.");render();
+    g.move(r);last=[sqIdx(r.from),sqIdx(r.to)];syncFromGame();puz.stage--;puz.busy=false;
+    say((r.color==="w"?"White":"Black")+" replies "+r.san+". Now "+(puz.stage===1?"deliver mate.":"mate in "+numWord(puz.stage)+"."));render();
   },650);
 }
 $("types").onclick=e=>{
@@ -2213,7 +2294,7 @@ $("goal").onclick=e=>{
 $("pNext").onclick=()=>loadPuzzle(puz.k+1);
 $("pReset").onclick=()=>loadPuzzle(puz.k);
 $("pHint").onclick=()=>{if(puz.done||puz.busy)return;logPuz("tried");const m=best()[0];hls.clear();hls.add(sqIdx(m.from));render();say("Look at the piece on "+m.from+".");};
-$("pSol").onclick=()=>{if(puz.done||puz.busy)return;logPuz("revealed");const m=best()[0];arrows.clear();arrows.add(sqIdx(m.from)+"-"+sqIdx(m.to));render();say("Solution: "+m.san+(puz.stage===2?", then mate on the next move.":"."));};
+$("pSol").onclick=()=>{if(puz.done||puz.busy)return;logPuz("revealed");const m=best()[0];arrows.clear();arrows.add(sqIdx(m.from)+"-"+sqIdx(m.to));render();say("Solution: "+m.san+(puz.stage===2?", then mate on the next move.":puz.stage===3?", then mate in two more moves.":"."));};
 
 /* ---------- free board: Hint and Solve (same solver as the puzzles) ---------- */
 // Mating side for the free-board solver: two buttons, neither changes its label.
@@ -2425,22 +2506,36 @@ $("fCheck").onclick=()=>{
   if(halfMoves>=100){$("info").innerHTML="Draw — fifty moves with no pawn move or capture.<br>White: "+list("w")+"<br>Black: "+list("b");return;}
   $("info").innerHTML=(freeTurn==="w"?"White":"Black")+" to move.<br>White: "+list("w")+"<br>Black: "+list("b");
 };
-const FREE_UI=["fenBox","pal","turnRow","readyRow","gEdit","gSolve","share","aSave","aName","reachLabel"],PUZ_UI=["types","banner","gPuz"];
-function setMode(on){
-  if(on===puz.on)return;
-  if(on){
-    freeSave={board:clone(board),hist,hi,flipped,turn:freeTurn,hm:halfMoves};
-    puz.on=true;puz.n=1;puz.list=PUZZLES.filter(q=>q.n===1);seg($("types"),$("types").children[0]);
-    moveMsg="";FREE_UI.forEach(id=>$(id).hidden=true);PUZ_UI.forEach(id=>$(id).hidden=false);
+const FREE_UI=["fenBox","pal","turnRow","readyRow","gEdit","gSolve","share","aSave","aName","reachLabel"],PUZ_UI=["types","banner","gPuz"],MIST_UI=["mistakesHead","banner","gPuz"];
+/* Three modes: "free", "puzzle" (the 35 mate puzzles) and "mistakes"
+   (Learning from past mistakes). A boolean keeps the old calls working:
+   true means puzzle, false means free. Switching between the two puzzle
+   banks keeps the saved free board; only leaving free mode saves it. */
+function setMode(mode){
+  const m=mode===true?"puzzle":mode===false?"free":mode;
+  if(m==="free"){
+    if(!puz.on)return;
+    puz.on=false;puz.bank="puzzle";puz.g=null;puz.busy=false;
+    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;freeTurn=freeSave.turn||"w";halfMoves=freeSave.hm||0;setFreeSide(freeTurn);sel=null;last=null;hls.clear();arrows.clear();
+    FREE_UI.forEach(id=>$(id).hidden=false);PUZ_UI.forEach(id=>$(id).hidden=true);$("mistakesHead").hidden=true;
+    moveMsg="";render();info();
+    return;
+  }
+  if(puz.on&&puz.bank===m)return;
+  if(!puz.on)freeSave={board:clone(board),hist,hi,flipped,turn:freeTurn,hm:halfMoves};
+  puz.on=true;puz.bank=m;
+  moveMsg="";FREE_UI.forEach(id=>$(id).hidden=true);
+  if(m==="puzzle"){
+    puz.n=1;puz.list=PUZZLES.filter(q=>q.n===1);seg($("types"),$("types").children[0]);
+    $("mistakesHead").hidden=true;PUZ_UI.forEach(id=>$(id).hidden=false);
     loadPuzzle(Math.floor(Math.random()*puz.list.length));
   }else{
-    puz.on=false;puz.g=null;puz.busy=false;
-    board=freeSave.board;hist=freeSave.hist;hi=freeSave.hi;flipped=freeSave.flipped;freeTurn=freeSave.turn||"w";halfMoves=freeSave.hm||0;setFreeSide(freeTurn);sel=null;last=null;hls.clear();arrows.clear();
-    FREE_UI.forEach(id=>$(id).hidden=false);PUZ_UI.forEach(id=>$(id).hidden=true);
-    moveMsg="";render();info();
+    puz.list=MISTAKES;
+    PUZ_UI.forEach(id=>$(id).hidden=true);MIST_UI.forEach(id=>$(id).hidden=false);
+    loadPuzzle(0);
   }
 }
-$("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;seg($("modes"),b);setMode(b.dataset.m==="puzzle");};
+$("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;seg($("modes"),b);setMode(b.dataset.m);};
 
 /* ---------- archive and image export ---------- */
 const KEY="knightBoardArchive";
