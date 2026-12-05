@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:min(94vw,40rem);margin:0 auto;padding:2rem 1rem 3rem}
+@media (min-width:700px) and (min-height:600px){main{max-width:min(94vw,40rem,calc(100vh - 20rem))}}
 h1,button{font-family:"Helvetica Neue",Arial,sans-serif}
 h1{font-size:1.8rem;margin:0 0 .3rem}
 p{margin:.3rem 0;color:var(--soft)}
@@ -22,11 +23,11 @@ p{margin:.3rem 0;color:var(--soft)}
 /* FEN paste box: sits at the top of the page so a visitor sees at a glance
    that a position can be pasted in. Thick border, filled background and a
    solid button so it reads as a feature, not a hidden detail. */
-.fenbox{border:2px solid var(--ink);border-radius:10px;padding:.6rem .7rem;background:var(--lt);margin:.8rem auto;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;max-width:30rem}
+.fenbox{border:2px solid var(--ink);border-radius:10px;padding:.6rem .7rem;background:var(--lt);margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center}
 .fenbox .glabel{font-size:.85rem;color:var(--ink)}
 #fenInput{flex:1 1 16rem;min-width:10rem;font:inherit;padding:.45rem .6rem;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
 #fenLoad{background:var(--ink);color:var(--bg)}
-.fenbox .fenhint{flex:1 1 100%;margin:0;font-size:.92rem}
+
 .btn:focus-visible,.sq:focus-visible{outline:3px solid #ff3d71;outline-offset:2px}
 .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.8rem 0}
 .pal .btn{font-size:28px;line-height:1.1;padding:.15rem 0;background:var(--lt);font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
@@ -84,7 +85,7 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
     <span class="glabel">Paste FEN</span>
     <input type="text" id="fenInput" placeholder="Paste a FEN, e.g. rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" aria-label="Paste a FEN string">
     <button class="btn" id="fenLoad" type="button">Load</button>
-    <p class="fenhint">Paste a FEN string and the board sets itself up.</p>
+
   </div>
   <div class="row seg" id="modes">
     <button class="btn" data-m="free" type="button" aria-pressed="true">Free board</button>
