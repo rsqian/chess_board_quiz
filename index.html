@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:min(94vw,40rem);margin:0 auto;padding:2rem 1rem 3rem}
+@media (min-width:700px) and (min-height:600px){main{max-width:min(94vw,40rem,calc(100vh - 20rem))}}
 h1,button{font-family:"Helvetica Neue",Arial,sans-serif}
 h1{font-size:1.8rem;margin:0 0 .3rem}
 p{margin:.3rem 0;color:var(--soft)}
@@ -119,15 +120,21 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
   </div>
   <p id="info" aria-live="polite"></p>
 
+  <div class="row grp" id="gPuz" hidden><span class="glabel">Puzzle</span>
+    <button class="btn" id="pNext" type="button">Next puzzle</button>
+    <button class="btn" id="pHint" type="button">Hint</button>
+    <button class="btn" id="pSol" type="button">Show solution</button>
+    <button class="btn" id="pReset" type="button">Reset</button>
+  </div>
+  <div class="row grp" id="gView"><span class="glabel">View</span>
+    <button class="btn" id="flip" type="button">Flip</button>
+    <button class="btn" id="marks" type="button">Clear marks</button>
+  </div>
   <div class="row grp" id="gEdit"><span class="glabel">Board</span>
     <button class="btn" id="undo" type="button">Undo</button>
     <button class="btn" id="redo" type="button">Redo</button>
     <button class="btn" id="start" type="button">Start position</button>
     <button class="btn" id="clear" type="button">Clear board</button>
-  </div>
-  <div class="row grp" id="gView"><span class="glabel">View</span>
-    <button class="btn" id="flip" type="button">Flip</button>
-    <button class="btn" id="marks" type="button">Clear marks</button>
   </div>
   <div class="row grp" id="gSolve"><span class="glabel">Solve</span>
     <span class="seg" id="goal" style="display:flex;gap:.4rem">
@@ -137,12 +144,6 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
     <button class="btn" id="fHint" type="button">Hint</button>
     <button class="btn" id="fSol" type="button">Solve</button>
     <button class="btn" id="fCheck" type="button">Check</button>
-  </div>
-  <div class="row grp" id="gPuz" hidden><span class="glabel">Puzzle</span>
-    <button class="btn" id="pNext" type="button">Next puzzle</button>
-    <button class="btn" id="pHint" type="button">Hint</button>
-    <button class="btn" id="pSol" type="button">Show solution</button>
-    <button class="btn" id="pReset" type="button">Reset</button>
   </div>
   <div class="row grp" id="gShare"><span class="glabel">Share &amp; save</span>
     <button class="btn" id="share" type="button">Copy link</button>
