@@ -10,7 +10,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
 main{max-width:min(94vw,40rem);margin:0 auto;padding:2rem 1rem 3rem}
-@media (min-width:700px) and (min-height:600px){main{max-width:min(94vw,40rem,calc(100vh - 20rem))}}
 h1,button{font-family:"Helvetica Neue",Arial,sans-serif}
 h1{font-size:1.8rem;margin:0 0 .3rem}
 p{margin:.3rem 0;color:var(--soft)}
@@ -23,7 +22,7 @@ p{margin:.3rem 0;color:var(--soft)}
 /* FEN paste box: sits at the top of the page so a visitor sees at a glance
    that a position can be pasted in. Thick border, filled background and a
    solid button so it reads as a feature, not a hidden detail. */
-.fenbox{border:2px solid var(--ink);border-radius:10px;padding:.6rem .7rem;background:var(--lt);margin:.8rem 0;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center}
+.fenbox{border:2px solid var(--ink);border-radius:10px;padding:.6rem .7rem;background:var(--lt);margin:.8rem auto;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;max-width:30rem}
 .fenbox .glabel{font-size:.85rem;color:var(--ink)}
 #fenInput{flex:1 1 16rem;min-width:10rem;font:inherit;padding:.45rem .6rem;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
 #fenLoad{background:var(--ink);color:var(--bg)}
@@ -36,10 +35,10 @@ p{margin:.3rem 0;color:var(--soft)}
 .pal .btn.b{color:#161616}
 .pal .btn.tool{grid-column:span 2;font-size:14px;font-family:"Helvetica Neue",Arial,sans-serif;padding:.45rem 0;color:var(--ink);text-shadow:none}
 .pal .btn[aria-pressed="true"]{outline:3px solid #ff3d71;outline-offset:1px}
-.wrap{display:grid;grid-template-columns:1.1rem minmax(0,1fr);margin:.8rem 0}
-.ranks{display:flex;flex-direction:column}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);margin:.8rem 0;position:relative}
+.ranks{position:absolute;left:-1.1rem;top:0;height:calc(100% - 1.2rem);width:1.1rem;display:flex;flex-direction:column}
 .ranks div,.files div{flex:1;display:flex;align-items:center;justify-content:center;font:13px "Helvetica Neue",Arial,sans-serif;color:var(--soft)}
-.files{grid-column:2;display:flex;height:1.2rem}
+.files{grid-column:1;display:flex;height:1.2rem}
 #board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:6px solid #5C4533;user-select:none;touch-action:manipulation}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;cursor:pointer;min-width:0;min-height:0;overflow:hidden;
   font:clamp(22px,9vw,48px)/1 "Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif}
@@ -80,7 +79,7 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
 <body>
 <main>
   <h1>Piece board</h1>
-  <p>Place pieces anywhere to build a position, or switch to mate puzzles. No full game required.</p>
+  <p>Select Free board to design your own puzzle, or use our pre-designed puzzles to challenge yourself.</p>
   <div class="fenbox" id="fenBox">
     <span class="glabel">Paste FEN</span>
     <input type="text" id="fenInput" placeholder="Paste a FEN, e.g. rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" aria-label="Paste a FEN string">
@@ -126,10 +125,6 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
     <button class="btn" id="pSol" type="button">Show solution</button>
     <button class="btn" id="pReset" type="button">Reset</button>
   </div>
-  <div class="row grp" id="gView"><span class="glabel">View</span>
-    <button class="btn" id="flip" type="button">Flip</button>
-    <button class="btn" id="marks" type="button">Clear marks</button>
-  </div>
   <div class="row grp" id="gEdit"><span class="glabel">Board</span>
     <button class="btn" id="undo" type="button">Undo</button>
     <button class="btn" id="redo" type="button">Redo</button>
@@ -144,6 +139,10 @@ label{font:14px "Helvetica Neue",Arial,sans-serif;color:var(--soft);display:flex
     <button class="btn" id="fHint" type="button">Hint</button>
     <button class="btn" id="fSol" type="button">Solve</button>
     <button class="btn" id="fCheck" type="button">Check</button>
+  </div>
+  <div class="row grp" id="gView"><span class="glabel">View</span>
+    <button class="btn" id="flip" type="button">Flip</button>
+    <button class="btn" id="marks" type="button">Clear marks</button>
   </div>
   <div class="row grp" id="gShare"><span class="glabel">Share &amp; save</span>
     <button class="btn" id="share" type="button">Copy link</button>
